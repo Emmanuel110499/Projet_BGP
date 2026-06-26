@@ -1,0 +1,22 @@
+hostname ISP-A
+!
+interface FastEthernet0/0
+ description Vers_R1_AS100
+ ip address 10.0.12.2 255.255.255.252
+ no shutdown
+!
+interface Loopback0
+ description Router-ID_ISP-A
+ ip address 3.3.3.3 255.255.255.255
+!
+interface Loopback1
+ description Reseau_ISP-A
+ ip address 172.16.0.1 255.255.0.0
+!
+router bgp 200
+ bgp router-id 3.3.3.3
+ neighbor 10.0.12.1 remote-as 100
+ neighbor 10.0.12.1 description Vers_R1_Entreprise
+ network 172.16.0.0 mask 255.255.0.0
+!
+end

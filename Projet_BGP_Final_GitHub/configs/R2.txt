@@ -1,0 +1,48 @@
+hostname R2
+!
+interface FastEthernet0/0
+ description Vers_ISP-B_AS300
+ ip address 10.0.23.1 255.255.255.252
+ no shutdown
+!
+interface FastEthernet1/0
+ description Vers_R1_AS100
+ ip address 10.0.1.2 255.255.255.252
+ no shutdown
+!
+interface Loopback0
+ description Router-ID_R2
+ ip address 2.2.2.2 255.255.255.255
+!
+interface Loopback1
+ description LAN_R2
+ ip address 192.168.20.1 255.255.255.0
+!
+router ospf 1
+ router-id 2.2.2.2
+ network 10.0.1.0 0.0.0.3 area 0
+ network 2.2.2.2 0.0.0.0 area 0
+ network 192.168.20.0 0.0.0.255 area 0
+!
+ip prefix-list AS100-OUT seq 10 permit 192.168.10.0/24
+ip prefix-list AS100-OUT seq 20 permit 192.168.20.0/24
+ip prefix-list BLOCK-HIJACK seq 5 deny 172.16.0.0/16 le 32
+ip prefix-list BLOCK-HIJACK seq 100 permit 0.0.0.0/0 le 32
+!
+route-map PREPEND-OUT permit 10
+ set as-path prepend 100 100 100
+!
+router bgp 100
+ bgp router-id 2.2.2.2
+ neighbor 10.0.23.2 remote-as 300
+ neighbor 10.0.23.2 description Vers_ISP-B
+ neighbor 10.0.23.2 route-map PREPEND-OUT out
+ neighbor 10.0.23.2 prefix-list AS100-OUT out
+ neighbor 10.0.23.2 prefix-list BLOCK-HIJACK in
+ neighbor 1.1.1.1 remote-as 100
+ neighbor 1.1.1.1 description iBGP_vers_R1
+ neighbor 1.1.1.1 update-source Loopback0
+ neighbor 1.1.1.1 next-hop-self
+ network 192.168.20.0 mask 255.255.255.0
+!
+end

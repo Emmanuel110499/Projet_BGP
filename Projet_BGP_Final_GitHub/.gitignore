@@ -1,0 +1,21 @@
+# Système
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Archives temporaires
+*.tmp
+*.bak
+
+# Images IOS / fichiers propriétaires à ne pas publier
+*.bin
+*.image
+*.qcow2
+*.vmdk
+*.iso
+
+# Snapshots / fichiers lourds GNS3
+*.snap
+snapshots/

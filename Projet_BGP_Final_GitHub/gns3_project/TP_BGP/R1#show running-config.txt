@@ -1,0 +1,126 @@
+R1#show running-config
+Building configuration...
+
+Current configuration : 1761 bytes
+!
+version 12.4
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+!
+hostname R1
+!
+boot-start-marker
+boot-end-marker
+!
+!
+no aaa new-model
+no ip icmp rate-limit unreachable
+!
+!
+ip cef
+no ip domain lookup
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+ip tcp synwait-time 5
+!
+!
+!
+!
+!
+interface Loopback0
+ ip address 1.1.1.1 255.255.255.255
+!
+interface Loopback1
+ ip address 192.168.10.1 255.255.255.0
+!
+interface FastEthernet0/0
+ ip address 10.0.12.1 255.255.255.252
+ duplex half
+!
+interface FastEthernet1/0
+ ip address 10.0.1.1 255.255.255.252
+ duplex half
+!
+!
+router ospf 1
+ router-id 1.1.1.1
+ log-adjacency-changes
+ passive-interface Loopback0
+ network 1.1.1.1 0.0.0.0 area 0
+ network 10.0.1.0 0.0.0.3 area 0
+ network 192.168.10.0 0.0.0.255 area 0
+!
+router bgp 100
+ no synchronization
+ bgp router-id 1.1.1.1
+ bgp log-neighbor-changes
+ network 192.168.10.0
+ neighbor 2.2.2.2 remote-as 100
+ neighbor 2.2.2.2 description iBGP_vers_R2
+ neighbor 2.2.2.2 update-source Loopback0
+ neighbor 2.2.2.2 next-hop-self
+ neighbor 10.0.12.2 remote-as 200
+ neighbor 10.0.12.2 description Vers_ISP-A
+ neighbor 10.0.12.2 prefix-list AS100-OUT out
+ neighbor 10.0.12.2 route-map PREFER-ISP-A in
+ no auto-summary
+!
+ip forward-protocol nd
+!
+no ip http server
+no ip http secure-server
+!
+!
+!
+ip prefix-list AS100-OUT seq 10 permit 192.168.10.0/24
+ip prefix-list AS100-OUT seq 20 permit 192.168.20.0/24
+no cdp log mismatch duplex
+!
+route-map PREFER-ISP-A permit 10
+ set local-preference 200
+!
+!
+!
+control-plane
+!
+!
+!
+!
+!
+!
+gatekeeper
+ shutdown
+!
+!
+line con 0
+ exec-timeout 0 0
+ privilege level 15
+ logging synchronous
+ stopbits 1
+line aux 0
+ exec-timeout 0 0
+ privilege level 15
+ logging synchronous
+ stopbits 1
+line vty 0 4
+ login
+!
+!
+end
